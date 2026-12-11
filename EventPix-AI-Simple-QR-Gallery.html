@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d1d">
+<title>EventPix AI | Instant Event Photo Gallery</title>
+<style>
+:root{--bg:#100d1d;--panel:#1b1730;--panel2:#241e3d;--gold:#e8c77a;--text:#f8f5ff;--muted:#b9b1cc;--line:#39314f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#392552 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:24px 16px 56px}.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 26px}.brand{font-weight:800;letter-spacing:.4px;font-size:22px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px;letter-spacing:1.8px}
+.hero{text-align:center;padding:32px 12px 26px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:700}.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.05;margin:12px 0}.hero p{color:var(--muted);max-width:570px;margin:0 auto}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.card{background:linear-gradient(160deg,rgba(36,30,61,.96),rgba(25,21,43,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 55px #0003}.card h2{font-size:19px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+label{display:block;font-size:13px;color:#e5def4;margin:14px 0 7px}input{width:100%;background:#100d1d;border:1px solid #4a4064;color:white;padding:13px 14px;border-radius:12px;font-size:15px;outline:none}input:focus{border-color:var(--gold)}
+button{border:0;border-radius:12px;padding:13px 17px;font-weight:750;font-size:14px;cursor:pointer}.primary{background:linear-gradient(100deg,#f0d58f,#c49b4b);color:#21182b;width:100%;margin-top:16px}.secondary{background:#302746;color:#fff;border:1px solid #514466}.qrbox{display:flex;align-items:center;justify-content:center;min-height:240px;background:#fff;border-radius:16px;margin:14px 0;padding:16px}.qrbox img{width:210px;height:210px;max-width:100%;object-fit:contain}.placeholder{color:#665d72;text-align:center;font-size:13px}.status{color:var(--muted);font-size:12px;margin-top:10px;min-height:18px}.hint{background:#171328;border:1px solid #3d3454;border-radius:14px;padding:13px;color:var(--muted);font-size:12px;margin-top:16px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.step{border:1px solid var(--line);border-radius:16px;padding:15px;background:#171328}.num{color:var(--gold);font-weight:800;font-size:12px}.step b{display:block;margin:5px 0}.step small{color:var(--muted)}
+footer{text-align:center;color:#938aa8;font-size:12px;margin-top:28px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.wrap{padding:16px 13px 40px}.hero{padding-top:24px}.nav{padding-bottom:12px}.tag{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav"><div class="brand">EventPix <span>AI</span></div><div class="tag">INSTANT EVENT PHOTO DELIVERY</div></header>
+  <section class="hero">
+    <div class="eyebrow">YOUR EVENT. YOUR MEMORIES.</div>
+    <h1>Every moment,<br><span style="color:var(--gold)">one scan away.</span></h1>
+    <p>A simple QR photo-gallery page for weddings, birthdays and events. Create a QR code that takes guests straight to your shared photo album.</p>
+  </section>
+  <main class="layout">
+    <section class="card">
+      <h2>Photographer / Event Setup</h2>
+      <p class="sub">Add your event details and a shared album link.</p>
+      <label for="event">Event name</label>
+      <input id="event" placeholder="e.g. Rahul & Priya Wedding">
+      <label for="album">Shared photo album URL</label>
+      <input id="album" type="url" placeholder="Paste Google Photos album link">
+      <button class="primary" id="make">Generate Event QR Code</button>
+      <div class="hint"><b style="color:#f4d995">Before generating:</b> Upload photos to Google Photos, create an album, and set link sharing so guests with the link can view it. Paste that album link above.</div>
+      <div class="status" id="msg" aria-live="polite"></div>
+    </section>
+    <section class="card">
+      <h2 id="qrTitle">Your Event QR Code</h2>
+      <p class="sub">Guests scan this code with their phone camera.</p>
+      <div class="qrbox" id="qr"><div class="placeholder">Your QR code will appear here<br>after you add an event link.</div></div>
+      <button class="secondary" id="download" style="width:100%" disabled>Download QR Image</button>
+      <div class="status" id="qrStatus">QR generation requires an internet connection.</div>
+    </section>
+  </main>
+  <section class="steps">
+    <div class="step"><span class="num">STEP 01</span><b>Upload event photos</b><small>Photographer adds photos to a Google Photos album.</small></div>
+    <div class="step"><span class="num">STEP 02</span><b>Create the QR</b><small>Paste the shareable album link and generate a QR code.</small></div>
+    <div class="step"><span class="num">STEP 03</span><b>Guests scan & view</b><small>Guests scan the QR and open the event album.</small></div>
+  </section>
+  <footer>EventPix AI · Simple QR Gallery Starter · AI face search can be added in a later version.</footer>
+</div>
+<script>
+let qrImageUrl = "";
+const eventInput=document.getElementById('event'), albumInput=document.getElementById('album');
+const qrBox=document.getElementById('qr'), msg=document.getElementById('msg'), downloadBtn=document.getElementById('download');
+document.getElementById('make').addEventListener('click',()=>{
+  const name=eventInput.value.trim(), link=albumInput.value.trim();
+  if(!name){msg.textContent='Please enter an event name.';eventInput.focus();return;}
+  try{const u=new URL(link);if(!['http:','https:'].includes(u.protocol))throw new Error();}
+  catch(e){msg.textContent='Please paste a valid Google Photos shared album URL.';albumInput.focus();return;}
+  document.getElementById('qrTitle').textContent=name+' · QR Code';
+  const encoded=encodeURIComponent(link);
+  qrImageUrl='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=16&data='+encoded;
+  qrBox.innerHTML='';
+  const img=document.createElement('img');img.alt='QR code for '+name;img.src=qrImageUrl;
+  img.onerror=()=>{qrBox.innerHTML='<div class="placeholder">QR service could not load. Check your internet connection and try again.</div>';downloadBtn.disabled=true;};
+  img.onload=()=>{downloadBtn.disabled=false;};
+  qrBox.appendChild(img);
+  msg.textContent='QR code created. Test it with another phone before printing.';
+  document.getElementById('qrStatus').textContent='Scan this QR code to open the shared photo album.';
+});
+downloadBtn.addEventListener('click',async()=>{
+  if(!qrImageUrl)return;
+  try{const r=await fetch(qrImageUrl);const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='EventPix-AI-Event-QR.png';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(a.href);}
+  catch(e){window.open(qrImageUrl,'_blank');}
+});
+</script>
+</body>
+</html>
